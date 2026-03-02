@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tesla Energy Field Monitor | 3-6-9 Universe</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiVGVzbGEgRW5lcmd5IE1vbml0b3IiLCJzaG9ydF9uYW1lIjoiVGVzbGEgMzY5Iiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwYTBhMGEiLCJ0aGVtZV9jb2xvciI6IiMwYTBhMGEifQ==">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --tesla-blue: #00d4ff;
+            --tesla-purple: #b829dd;
+            --tesla-gold: #ffd700;
+            --tesla-dark: #0a0a0a;
+            --tesla-darker: #050505;
+            --tesla-grid: rgba(0, 212, 255, 0.1);
+            --glow-blue: 0 0 20px rgba(0, 212, 255, 0.5);
+            --glow-purple: 0 0 20px rgba(184, 41, 221, 0.5);
+            --glow-gold: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--tesla-darker);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Background Grid Animation */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--tesla-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--tesla-grid) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Torus Background */
+        .torus-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        /* Header */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--tesla-grid);
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--tesla-blue), var(--tesla-purple), var(--tesla-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--tesla-blue);
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+        
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--tesla-blue);
+            color: var(--tesla-blue);
+            padding: 12px 24px;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+        
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--tesla-blue), transparent);
+            transition: left 0.5s;
+        }
+        
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+        
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--tesla-blue);
+            color: var(--tesla-dark);
+            box-shadow: var(--glow-blue);
+        }
+        
+        /* Main Container */
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid var(--tesla-grid);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--tesla-blue), transparent, var(--tesla-purple));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .card:hover::before {
+            opacity: 0.5;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--tesla-grid);
+            padding-bottom: 10px;
+        }
+        
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--tesla-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .card-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--tesla-gold);
+        }
+        
+        /* Torus Visualization */
+        .torus-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #torusCanvas {
+            max-width: 100%;
+            filter: drop-shadow(0 0 10px var(--tesla-blue));
+        }
+        
+        /* Metrics Display */
+        .metric-large {
+            font-size: 3rem;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            margin: 20px 0;
+            text-shadow: var(--glow-blue);
+        }
+        
+        .metric-label {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.9rem;
+        }
+        
+        .frequency-bars {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 150px;
+            margin: 20px 0;
+            gap: 5px;
+        }
+        
+        .freq-bar {
+            width: 30px;
+            background: linear-gradient(to top, var(--tesla-blue), var(--tesla-purple));
+            border-radius: 3px 3px 0 0;
+            transition: height 0.3s;
+            position: relative;
+        }
+        
+        .freq-bar::after {
+            content: attr(data-freq);
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--tesla-gold);
+            white-space: nowrap;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--tesla-blue), var(--tesla-purple));
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--glow-purple);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--tesla-purple);
+            color: var(--tesla-purple);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--tesla-purple);
+            color: white;
+        }
+        
+        /* Vortex Math Visualization */
+        .vortex-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+        }
+        
+        #vortexCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Solfeggio Grid */
+        .solfeggio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .solfeggio-cell {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--tesla-blue);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .solfeggio-cell:hover {
+            background: rgba(0, 212, 255, 0.3);
+            transform: scale(1.05);
+            box-shadow: var(--glow-blue);
+        }
+        
+        .solfeggio-cell.active {
+            background: var(--tesla-blue);
+            color: var(--tesla-dark);
+            box-shadow: var(--glow-blue);
+        }
+        
+        .solfeggio-freq {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .solfeggio-name {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Schumann Resonance */
+        .schumann-display {
+            text-align: center;
+            padding: 40px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1), transparent);
+            border-radius: 50%;
+            margin: 20px auto;
+            max-width: 400px;
+        }
+        
+        .earth-frequency {
+            font-size: 4rem;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--tesla-gold);
+            text-shadow: var(--glow-gold);
+            animation: pulse 7.83s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        /* Digital Root Calculator */
+        .calculator {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 30px;
+            border: 1px solid var(--tesla-gold);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .calc-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--tesla-blue);
+            color: white;
+            padding: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .calc-result {
+            font-size: 3rem;
+            text-align: center;
+            color: var(--tesla-gold);
+            font-family: 'Orbitron', sans-serif;
+            min-height: 60px;
+        }
+        
+        /* Log */
+        .energy-log {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid var(--tesla-grid);
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .log-time {
+            color: var(--tesla-blue);
+        }
+        
+        .log-value {
+            color: var(--tesla-gold);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; }
+            .metric-large { font-size: 2rem; }
+            .earth-frequency { font-size: 3rem; }
+            .solfeggio-grid { grid-template-columns: 1fr; }
+            .torus-container { height: 300px; }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--tesla-dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--tesla-blue);
+            border-radius: 4px;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--tesla-darker);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+        
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .tesla-coil {
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--tesla-blue);
+            border-radius: 50%;
+            position: relative;
+            animation: spin 2s linear infinite;
+        }
+        
+        .tesla-coil::before {
+            content: '3 6 9';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            color: var(--tesla-gold);
+            font-size: 1.2rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 212, 255, 0.9);
+            color: var(--tesla-dark);
+            padding: 15px 25px;
+            font-family: 'Orbitron', sans-serif;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1000;
+            border-left: 4px solid var(--tesla-gold);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="tesla-coil"></div>
+    </div>
+    
+    <!-- Background Elements -->
+    <div class="bg-grid"></div>
+    <canvas class="torus-bg" id="bgTorus"></canvas>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- Header -->
+    <header>
+        <h1>⚡ Tesla Energy Field Monitor ⚡</h1>
+        <div class="subtitle">Energy • Frequency • Vibration • 3-6-9</div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav>
+        <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+        <button class="nav-btn" onclick="showSection('bio')">Bio-Energy</button>
+        <button class="nav-btn" onclick="showSection('emf')">EMF Field</button>
+        <button class="nav-btn" onclick="showSection('cosmic')">Cosmic 9</button>
+        <button class="nav-btn" onclick="showSection('vortex')">Vortex Math</button>
+        <button class="nav-btn" onclick="showSection('tools')">Tesla Tools</button>
+    </nav>
+    
+    <main>
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="section active">
+            <div class="dashboard-grid">
+                <!-- Torus Visualization -->
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header">
+                        <span class="card-title">⚛️ Unified Field Torus</span>
+                        <span class="card-number">369</span>
+                    </div>
+                    <div class="torus-container">
+                        <canvas id="torusCanvas" width="400" height="400"></canvas>
+                    </div>
+                    <div class="metric-label">Your Energy Signature in the 3-6-9 Matrix</div>
+                </div>
+                
+                <!-- Energy Level -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⚡ Vital Energy</span>
+                        <span class="card-number">3</span>
+                    </div>
+                    <div class="metric-large" id="energyLevel">74.2</div>
+                    <div class="metric-label">EV Units (Tesla Scale)</div>
+                    <div class="frequency-bars" id="energyBars">
+                        <div class="freq-bar" style="height: 60%" data-freq="3Hz"></div>
+                        <div class="freq-bar" style="height: 80%" data-freq="6Hz"></div>
+                        <div class="freq-bar" style="height: 45%" data-freq="9Hz"></div>
+                    </div>
+                </div>
+                
+                <!-- Frequency -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🎵 Dominant Freq</span>
+                        <span class="card-number">6</span>
+                    </div>
+                    <div class="metric-large" id="dominantFreq">7.83</div>
+                    <div class="metric-label">Hz (Schumann Resonance)</div>
+                    <canvas id="waveform" width="300" height="100" style="width: 100%; margin-top: 20px;"></canvas>
+                </div>
+                
+                <!-- Coherence -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🌌 Coherence</span>
+                        <span class="card-number">9</span>
+                    </div>
+                    <div class="metric-large" id="coherenceIndex">89%</div>
+                    <div class="metric-label">3-6-9 Alignment</div>
+                    <div style="margin-top: 20px; text-align: center; color: var(--tesla-gold);">
+                        <div>Next Gate: <span id="nextGate">18:54</span></div>
+                        <div style="font-size: 0.8rem; margin-top: 5px;">Digital Root = 9</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Real-time Log -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📊 Quantum Field Log</span>
+                </div>
+                <div class="energy-log" id="energyLog">
+                    <div class="log-entry">
+                        <span class="log-time">[INIT]</span>
+                        <span>System initialized - 3-6-9 pattern detected</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- BIO-ENERGY SECTION -->
+        <section id="bio" class="section">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">❤️ Heart Coherence</span>
+                        <span class="card-number">3</span>
+                    </div>
+                    <div class="metric-large" id="heartRate">72</div>
+                    <div class="metric-label">BPM • HRV: 45ms</div>
+                    <div class="controls">
+                        <button class="btn" onclick="startHeartMonitor()">Start Monitor</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🌀 Chakra Balance</span>
+                        <span class="card-number">6</span>
+                    </div>
+                    <canvas id="chakraCanvas" width="300" height="300" style="width: 100%; max-width: 300px; margin: 0 auto; display: block;"></canvas>
+                    <div class="metric-label" style="margin-top: 10px;">Real-time Bio-field Mapping</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">✨ Aura Field</span>
+                        <span class="card-number">9</span>
+                    </div>
+                    <div id="auraDisplay" style="width: 200px; height: 200px; margin: 20px auto; border-radius: 50%; background: radial-gradient(circle, var(--tesla-blue), var(--tesla-purple), transparent); animation: pulse 4s infinite; filter: blur(20px);"></div>
+                    <div class="metric-label">Electromagnetic Field Strength</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🧘 Meditation States (3-6-9 Hz)</span>
+                </div>
+                <div class="solfeggio-grid" style="max-width: 600px; margin: 20px auto;">
+                    <div class="solfeggio-cell" onclick="playTone(3, 'Delta')">
+                        <div class="solfeggio-freq">3Hz</div>
+                        <div class="solfeggio-name">Deep Sleep</div>
+                    </div>
+                    <div class="solfeggio-cell" onclick="playTone(6, 'Theta')">
+                        <div class="solfeggio-freq">6Hz</div>
+                        <div class="solfeggio-name">Meditation</div>
+                    </div>
+                    <div class="solfeggio-cell" onclick="playTone(9, 'Alpha')">
+                        <div class="solfeggio-freq">9Hz</div>
+                        <div class="solfeggio-name">Flow State</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- EMF SECTION -->
+        <section id="emf" class="section">
+            <div class="dashboard-grid">
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header">
+                        <span class="card-title">⚡ Electromagnetic Field Scanner</span>
+                        <span class="card-number">6</span>
+                    </div>
+                    <canvas id="emfCanvas" width="800" height="400" style="width: 100%; max-height: 400px;"></canvas>
+                    <div class="controls">
+                        <button class="btn" onclick="startEMFScan()">Scan Environment</button>
+                        <button class="btn btn-secondary" onclick="calibrateEMF()">Calibrate</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📡 WiFi Spectrum</span>
+                    </div>
+                    <div class="metric-large" id="wifiStrength">-45</div>
+                    <div class="metric-label">dBm (Signal Strength)</div>
+                    <div style="margin-top: 20px; color: var(--tesla-blue);">
+                        Networks: <span id="wifiCount">8</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🧲 Geomagnetic</span>
+                    </div>
+                    <div class="metric-large" id="geoField">47.2</div>
+                    <div class="metric-label">μT (Microtesla)</div>
+                    <div style="margin-top: 20px; font-size: 0.9rem; color: var(--tesla-gold);">
+                        Pole Alignment: <span id="poleAlign">N 12° E</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- COSMIC 9 SECTION -->
+        <section id="cosmic" class="section">
+            <div class="card" style="text-align: center; margin-bottom: 30px;">
+                <div class="card-header" style="justify-content: center;">
+                    <span class="card-title">🌍 Schumann Resonance</span>
+                </div>
+                <div class="schumann-display">
+                    <div class="earth-frequency" id="schumannFreq">7.83</div>
+                    <div class="metric-label">Hz - Earth's Heartbeat</div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 30px; margin-top: 20px; flex-wrap: wrap;">
+                    <div>14.3 Hz <span style="color: var(--tesla-blue);">2nd Harmonic</span></div>
+                    <div>20.8 Hz <span style="color: var(--tesla-purple);">3rd Harmonic</span></div>
+                    <div>27.3 Hz <span style="color: var(--tesla-gold);">4th Harmonic</span></div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🔢 Digital Root Calculator</span>
+                        <span class="card-number">9</span>
+                    </div>
+                    <div class="calculator">
+                        <input type="text" class="calc-input" id="numberInput" placeholder="Enter any number..." oninput="calculateDigitalRoot(this.value)">
+                        <div class="calc-result" id="digitalRoot">9</div>
+                        <div class="metric-label" style="margin-top: 10px;">Tesla's Number of Creation</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⏰ Synchronicity Gate</span>
+                    </div>
+                    <div id="synchronicityClock" style="font-size: 2rem; text-align: center; font-family: 'Orbitron'; margin: 20px 0; color: var(--tesla-gold);">
+                        09:09:09
+                    </div>
+                    <div class="metric-label">Next 3-6-9 Time Pattern</div>
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(255, 215, 0, 0.1); border-left: 3px solid var(--tesla-gold);">
+                        <strong>Current Pattern:</strong> <span id="currentPattern">9-9-9</span><br>
+                        <strong>Location Sum:</strong> <span id="locationSum">9</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- VORTEX MATH SECTION -->
+        <section id="vortex" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🌀 Vortex Mathematics (Marko Rodin)</span>
+                    <span class="card-number">9</span>
+                </div>
+                <div class="vortex-container">
+                    <canvas id="vortexCanvas"></canvas>
+                </div>
+                <div style="text-align: center; margin-top: 20px; color: var(--tesla-blue);">
+                    Pattern: 1-2-4-8-7-5 • Control: 3-6-9
+                </div>
+            </div>
+            
+            <div class="dashboard-grid" style="margin-top: 20px;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📐 Multiplication Matrix</span>
+                    </div>
+                    <div id="multTable" style="font-family: monospace; font-size: 1.2rem; line-height: 1.8;">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⚡ Powers of 2 (Mod 9)</span>
+                    </div>
+                    <div style="font-family: 'Orbitron'; font-size: 1.5rem; text-align: center; margin: 20px 0;">
+                        <div style="color: var(--tesla-blue);">1 → 2 → 4 → 8 → 7 → 5</div>
+                        <div style="color: var(--tesla-purple); margin-top: 10px;">∞ Infinite Energy Loop</div>
+                    </div>
+                    <div class="metric-label">The Path of Energy Doubling</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- TOOLS SECTION -->
+        <section id="tools" class="section">
+            <div class="dashboard-grid">
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header">
+                        <span class="card-title">🎵 Tesla Tone Generator</span>
+                    </div>
+                    <div class="solfeggio-grid">
+                        <div class="solfeggio-cell" onclick="playTone(369, 'Miracle')">
+                            <div class="solfeggio-freq">369Hz</div>
+                            <div class="solfeggio-name">Creation</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(396, 'Liberation')">
+                            <div class="solfeggio-freq">396Hz</div>
+                            <div class="solfeggio-name">Root</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(417, 'Change')">
+                            <div class="solfeggio-freq">417Hz</div>
+                            <div class="solfeggio-name">Sacral</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(528, 'Miracle')">
+                            <div class="solfeggio-freq">528Hz</div>
+                            <div class="solfeggio-name">Solar Plexus</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(639, 'Connection')">
+                            <div class="solfeggio-freq">639Hz</div>
+                            <div class="solfeggio-name">Heart</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(741, 'Expression')">
+                            <div class="solfeggio-freq">741Hz</div>
+                            <div class="solfeggio-name">Throat</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(852, 'Intuition')">
+                            <div class="solfeggio-freq">852Hz</div>
+                            <div class="solfeggio-name">Third Eye</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(963, 'Divine')">
+                            <div class="solfeggio-freq">963Hz</div>
+                            <div class="solfeggio-name">Crown</div>
+                        </div>
+                        <div class="solfeggio-cell" onclick="playTone(432, 'Universe')">
+                            <div class="solfeggio-freq">432Hz</div>
+                            <div class="solfeggio-name">Natural</div>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-secondary" onclick="stopTone()">Stop All Tones</button>
+                        <button class="btn" onclick="playSequence()">Play 3-6-9 Sequence</button>
+                    </div>
+                    <div id="playingTone" style="text-align: center; margin-top: 15px; color: var(--tesla-gold); min-height: 24px;"></div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📱 Device Sensors</span>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="margin-bottom: 15px;">
+                            <strong>Accelerometer:</strong> <span id="accelStatus" style="color: var(--tesla-blue);">Active</span>
+                            <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">X: <span id="accelX">0.00</span> Y: <span id="accelY">0.00</span> Z: <span id="accelZ">0.00</span></div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Gyroscope:</strong> <span id="gyroStatus" style="color: var(--tesla-blue);">Active</span>
+                            <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">α: <span id="gyroA">0.00</span> β: <span id="gyroB">0.00</span> γ: <span id="gyroG">0.00</span></div>
+                        </div>
+                        <div>
+                            <strong>Magnetometer:</strong> <span id="magStatus" style="color: var(--tesla-purple);">Simulated</span>
+                        </div>
+                    </div>
+                    <button class="btn" style="width: 100%; margin-top: 10px;" onclick="requestSensors()">Enable Hardware Sensors</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">💾 Data Export</span>
+                    </div>
+                    <div style="padding: 20px; text-align: center;">
+                        <p style="margin-bottom: 20px; color: rgba(255,255,255,0.8);">Download your energy field data in Tesla 3-6-9 format</p>
+                        <button class="btn" onclick="exportData()">Export CSV</button>
+                        <button class="btn btn-secondary" style="margin-top: 10px;" onclick="exportJSON()">Export JSON</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Global State
+        const state = {
+            audioContext: null,
+            currentOscillator: null,
+            isMonitoring: false,
+            energyData: [],
+            schumannPhase: 0,
+            vortexAngle: 0,
+            activeTone: null
+        };
+
+        // Initialize
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+                initTorus();
+                initBackgroundTorus();
+                initVortex();
+                initChakra();
+            }, 1500);
+            
+            startClock();
+            generateMultTable();
+            simulateData();
+            initWaveform();
+            
+            // Request sensors if available
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', handleMotion);
+            }
+        };
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'vortex') animateVortex();
+        }
+
+        // Torus Visualization (Main)
+        function initTorus() {
+            const canvas = document.getElementById('torusCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const time = Date.now() * 0.001;
+                const R = 80; // Major radius
+                const r = 30; // Minor radius
+                
+                // Draw torus wireframe
+                ctx.strokeStyle = '#00d4ff';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#00d4ff';
+                
+                // Multiple rotating rings representing 3-6-9
+                for (let ring = 0; ring < 3; ring++) {
+                    ctx.beginPath();
+                    const offset = (ring * Math.PI * 2) / 3;
+                    const speed = (ring + 1) * 0.5;
+                    
+                    for (let i = 0; i <= 100; i++) {
+                        const theta = (i / 100) * Math.PI * 2;
+                        const phi = theta * 3 + time * speed + offset;
+                        
+                        // Torus parametric equations with rotation
+                        const x = (R + r * Math.cos(phi)) * Math.cos(theta + time * 0.3);
+                        const y = (R + r * Math.cos(phi)) * Math.sin(theta + time * 0.3) * 0.6; // Perspective
+                        const z = r * Math.sin(phi);
+                        
+                        // 3D rotation around Y axis
+                        const rotX = x * Math.cos(time * 0.2) - z * Math.sin(time * 0.2);
+                        const rotZ = x * Math.sin(time * 0.2) + z * Math.cos(time * 0.2);
+                        
+                        const screenX = centerX + rotX;
+                        const screenY = centerY + y - rotZ * 0.3;
+                        
+                        if (i === 0) ctx.moveTo(screenX, screenY);
+                        else ctx.lineTo(screenX, screenY);
+                    }
+                    ctx.stroke();
+                }
+                
+                // Draw 3-6-9 nodes
+                const colors = ['#00d4ff', '#b829dd', '#ffd700'];
+                for (let i = 0; i < 3; i++) {
+                    const angle = (i * Math.PI * 2) / 3 + time;
+                    const x = centerX + Math.cos(angle) * R;
+                    const y = centerY + Math.sin(angle) * R * 0.6;
+                    
+                    ctx.fillStyle = colors[i];
+                    ctx.shadowColor = colors[i];
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 14px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowBlur = 0;
+                    ctx.fillText([3, 6, 9][i], x, y);
+                }
+                
+                // Center energy pulse
+                const pulse = Math.sin(time * 3) * 5 + 10;
+                ctx.fillStyle = 'rgba(0, 212, 255, 0.3)';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, pulse, 0, Math.PI * 2);
+                ctx.fill();
+                
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Background Torus
+        function initBackgroundTorus() {
+            const canvas = document.getElementById('bgTorus');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 600;
+            canvas.height = 600;
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const time = Date.now() * 0.0005;
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                ctx.strokeStyle = 'rgba(0, 212, 255, 0.2)';
+                ctx.lineWidth = 1;
+                
+                for (let i = 0; i < 12; i++) {
+                    ctx.beginPath();
+                    const radius = 50 + i * 20;
+                    for (let j = 0; j <= 100; j++) {
+                        const angle = (j / 100) * Math.PI * 2 + time * (i % 3 === 0 ? 1 : -0.5);
+                        const x = centerX + Math.cos(angle) * radius;
+                        const y = centerY + Math.sin(angle) * radius * 0.6;
+                        if (j === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Waveform Visualization
+        function initWaveform() {
+            const canvas = document.getElementById('waveform');
+            const ctx = canvas.getContext('2d');
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.strokeStyle = '#00d4ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                
+                const time = Date.now() * 0.005;
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = canvas.height / 2 + 
+                             Math.sin(x * 0.05 + time) * 20 * Math.sin(time * 0.5) +
+                             Math.sin(x * 0.1 - time * 2) * 10;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Chakra Visualization
+        function initChakra() {
+            const canvas = document.getElementById('chakraCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const time = Date.now() * 0.002;
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                const chakras = [
+                    { color: '#ff0000', radius: 20, dist: 0 },      // Root
+                    { color: '#ff7f00', radius: 18, dist: 40 },     // Sacral
+                    { color: '#ffff00', radius: 16, dist: 80 },     // Solar
+                    { color: '#00ff00', radius: 15, dist: 120 },    // Heart
+                    { color: '#0000ff', radius: 14, dist: 160 },    // Throat
+                    { color: '#4b0082', radius: 13, dist: 200 },    // Third Eye
+                    { color: '#9400d3', radius: 12, dist: 240 }     // Crown
+                ];
+                
+                chakras.forEach((chakra, i) => {
+                    const angle = time + (i * Math.PI) / 3;
+                    const x = centerX + Math.cos(angle) * chakra.dist * 0.3;
+                    const y = centerY - 100 + i * 35;
+                    
+                    // Glow
+                    const gradient = ctx.createRadialGradient(x, y, 0, x, y, chakra.radius * 2);
+                    gradient.addColorStop(0, chakra.color);
+                    gradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(x, y, chakra.radius * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Core
+                    ctx.fillStyle = chakra.color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, chakra.radius * (0.8 + Math.sin(time * 2 + i) * 0.2), 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Label
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '10px Rajdhani';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(['Root', 'Sacral', 'Solar', 'Heart', 'Throat', 'Third Eye', 'Crown'][i], x + 25, y + 3);
+                });
+                
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Vortex Math
+        function initVortex() {
+            const canvas = document.getElementById('vortexCanvas');
+            if (!canvas) return;
+            
+            function resize() {
+                const container = canvas.parentElement;
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+        }
+
+        function animateVortex() {
+            const canvas = document.getElementById('vortexCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const time = Date.now() * 0.001;
+                
+                // Draw vortex pattern 1-2-4-8-7-5
+                const pattern = [1, 2, 4, 8, 7, 5];
+                const colors = ['#00d4ff', '#b829dd', '#ffd700', '#00d4ff', '#b829dd', '#ffd700'];
+                
+                pattern.forEach((num, i) => {
+                    const angle = (i / 6) * Math.PI * 2 + time;
+                    const radius = 100 + Math.sin(time + i) * 20;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+                    
+                    ctx.fillStyle = colors[i];
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = colors[i];
+                    ctx.beginPath();
+                    ctx.arc(x, y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 16px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowBlur = 0;
+                    ctx.fillText(num, x, y);
+                    
+                    // Connection lines
+                    const nextI = (i + 1) % 6;
+                    const nextAngle = (nextI / 6) * Math.PI * 2 + time;
+                    const nextX = centerX + Math.cos(nextAngle) * (100 + Math.sin(time + nextI) * 20);
+                    const nextY = centerY + Math.sin(nextAngle) * (100 + Math.sin(time + nextI) * 20);
+                    
+                    ctx.strokeStyle = colors[i];
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(nextX, nextY);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                });
+                
+                // Center 3-6-9
+                ctx.fillStyle = '#ffd700';
+                ctx.shadowBlur = 30;
+                ctx.shadowColor = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 20px Orbitron';
+                ctx.shadowBlur = 0;
+                ctx.fillText('3-6-9', centerX, centerY);
+                
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Multiplication Table
+        function generateMultTable() {
+            const table = document.getElementById('multTable');
+            let html = '';
+            for (let i = 1; i <= 9; i++) {
+                html += `<div style="margin-bottom: 10px;">`;
+                for (let j = 1; j <= 9; j++) {
+                    const product = i * j;
+                    const root = digitalRoot(product);
+                    const color = root === 3 || root === 6 || root === 9 ? 'color: #ffd700; font-weight: bold;' : 
+                                  root === 1 || root === 8 ? 'color: #00d4ff;' : 'color: #b829dd;';
+                    html += `<span style="${color} margin-right: 15px;">${product.toString().padStart(2, '0')}</span>`;
+                }
+                html += `</div>`;
+            }
+            table.innerHTML = html;
+        }
+
+        function digitalRoot(n) {
+            if (n === 0) return 9;
+            return 1 + ((n - 1) % 9);
+        }
+
+        function calculateDigitalRoot(value) {
+            const result = document.getElementById('digitalRoot');
+            if (!value) {
+                result.textContent = '9';
+                return;
+            }
+            const num = parseInt(value.replace(/\D/g, '')) || 0;
+            let root = num;
+            while (root > 9) {
+                root = root.toString().split('').reduce((a, b) => parseInt(a) + parseInt(b), 0);
+            }
+            result.textContent = root || 9;
+            
+            // Animate if it's 3, 6, or 9
+            if ([3, 6, 9].includes(root)) {
+                result.style.textShadow = '0 0 30px #ffd700';
+                setTimeout(() => result.style.textShadow = '', 500);
+            }
+        }
+
+        // Audio Functions
+        function initAudio() {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, name) {
+            initAudio();
+            stopTone();
+            
+            const osc = state.audioContext.createOscillator();
+            const gain = state.audioContext.createGain();
+            
+            osc.frequency.value = freq;
+            osc.type = freq < 100 ? 'triangle' : 'sine';
+            
+            gain.gain.setValueAtTime(0.3, state.audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.1, state.audioContext.currentTime + 2);
+            
+            osc.connect(gain);
+            gain.connect(state.audioContext.destination);
+            
+            osc.start();
+            state.currentOscillator = osc;
+            state.activeTone = { freq, name };
+            
+            document.getElementById('playingTone').textContent = `Playing: ${freq}Hz - ${name}`;
+            
+            // Visual feedback
+            document.querySelectorAll('.solfeggio-cell').forEach(cell => {
+                cell.classList.remove('active');
+                if (cell.querySelector('.solfeggio-freq').textContent === freq + 'Hz') {
+                    cell.classList.add('active');
+                }
+            });
+        }
+
+        function stopTone() {
+            if (state.currentOscillator) {
+                state.currentOscillator.stop();
+                state.currentOscillator = null;
+            }
+            document.getElementById('playingTone').textContent = '';
+            document.querySelectorAll('.solfeggio-cell').forEach(cell => cell.classList.remove('active'));
+        }
+
+        function playSequence() {
+            const sequence = [369, 396, 417, 528, 639, 741, 852, 963];
+            let index = 0;
+            
+            function playNext() {
+                if (index < sequence.length) {
+                    playTone(sequence[index], 'Sequence');
+                    index++;
+                    setTimeout(playNext, 3000);
+                } else {
+                    stopTone();
+                }
+            }
+            playNext();
+        }
+
+        // Sensor Handling
+        function handleMotion(event) {
+            const acc = event.accelerationIncludingGravity;
+            if (acc) {
+                document.getElementById('accelX').textContent = acc.x?.toFixed(2) || '0.00';
+                document.getElementById('accelY').textContent = acc.y?.toFixed(2) || '0.00';
+                document.getElementById('accelZ').textContent = acc.z?.toFixed(2) || '0.00';
+                
+                // Calculate "energy" from movement
+                const magnitude = Math.sqrt(acc.x**2 + acc.y**2 + acc.z**2);
+                if (state.isMonitoring) {
+                    updateEnergyFromMotion(magnitude);
+                }
+            }
+            
+            if (event.rotationRate) {
+                document.getElementById('gyroA').textContent = event.rotationRate.alpha?.toFixed(2) || '0.00';
+                document.getElementById('gyroB').textContent = event.rotationRate.beta?.toFixed(2) || '0.00';
+                document.getElementById('gyroG').textContent = event.rotationRate.gamma?.toFixed(2) || '0.00';
+            }
+        }
+
+        function requestSensors() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(response => {
+                        if (response === 'granted') {
+                            window.addEventListener('deviceorientation', handleOrientation);
+                            showNotification('Sensors activated - 3-6-9 alignment ready');
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                showNotification('Sensors active (standard mode)');
+            }
+        }
+
+        function handleOrientation(event) {
+            // Update geomagnetic simulation based on orientation
+            const heading = event.alpha || 0;
+            document.getElementById('poleAlign').textContent = `N ${Math.round(heading)}° ${event.beta > 0 ? 'E' : 'W'}`;
+        }
+
+        // Simulation Functions
+        function simulateData() {
+            // Update energy level
+            setInterval(() => {
+                const base = 70 + Math.sin(Date.now() * 0.001) * 10;
+                const noise = Math.random() * 5;
+                const value = (base + noise).toFixed(1);
+                document.getElementById('energyLevel').textContent = value;
+                
+                // Update bars
+                const bars = document.querySelectorAll('#energyBars .freq-bar');
+                bars[0].style.height = (40 + Math.random() * 40) + '%';
+                bars[1].style.height = (50 + Math.random() * 40) + '%';
+                bars[2].style.height = (30 + Math.random() * 40) + '%';
+                
+                // Log entry occasionally
+                if (Math.random() > 0.7) {
+                    addLogEntry(`Energy fluctuation detected: ${value} EV`);
+                }
+            }, 2000);
+            
+            // Update Schumann resonance
+            setInterval(() => {
+                const base = 7.83;
+                const variation = (Math.random() - 0.5) * 0.5;
+                document.getElementById('schumannFreq').textContent = (base + variation).toFixed(2);
+            }, 5000);
+            
+            // Update coherence
+            setInterval(() => {
+                const coherence = 85 + Math.random() * 15;
+                document.getElementById('coherenceIndex').textContent = Math.round(coherence) + '%';
+            }, 3000);
+        }
+
+        function updateEnergyFromMotion(magnitude) {
+            const normalized = Math.min(magnitude / 20, 1) * 100;
+            document.getElementById('energyLevel').textContent = normalized.toFixed(1);
+        }
+
+        function startHeartMonitor() {
+            state.isMonitoring = !state.isMonitoring;
+            const btn = event.target;
+            btn.textContent = state.isMonitoring ? 'Stop Monitor' : 'Start Monitor';
+            btn.style.background = state.isMonitoring ? '#b829dd' : '';
+            
+            if (state.isMonitoring) {
+                showNotification('Heart coherence monitoring active - Breathe at 6 breaths/min');
+                simulateHeartData();
+            }
+        }
+
+        function simulateHeartData() {
+            if (!state.isMonitoring) return;
+            
+            const hr = 60 + Math.round(Math.random() * 20);
+            document.getElementById('heartRate').textContent = hr;
+            
+            setTimeout(simulateHeartData, 1000);
+        }
+
+        function startEMFScan() {
+            const canvas = document.getElementById('emfCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            showNotification('EMF Scan initiated - Detecting 3-6-9 frequency patterns');
+            
+            // Simulate scan animation
+            let scanY = 0;
+            function scan() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw grid
+                ctx.strokeStyle = 'rgba(0, 212, 255, 0.2)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < canvas.width; x += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                // Draw frequency spikes
+                for (let x = 0; x < canvas.width; x += 40) {
+                    const height = Math.random() * 200 * Math.sin(x * 0.01 + Date.now() * 0.001);
+                    const isTesla = x % 120 === 0; // Every 3rd spike
+                    
+                    ctx.fillStyle = isTesla ? '#ffd700' : '#00d4ff';
+                    ctx.shadowBlur = isTesla ? 20 : 0;
+                    ctx.shadowColor = '#ffd700';
+                    ctx.fillRect(x - 10, canvas.height / 2 - height / 2, 20, height);
+                }
+                ctx.shadowBlur = 0;
+                
+                // Scan line
+                ctx.strokeStyle = '#b829dd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, scanY);
+                ctx.lineTo(canvas.width, scanY);
+                ctx.stroke();
+                
+                scanY = (scanY + 2) % canvas.height;
+                
+                if (state.isMonitoring) requestAnimationFrame(scan);
+            }
+            scan();
+        }
+
+        function calibrateEMF() {
+            showNotification('EMF calibrated to Earth baseline: 47.2 μT');
+            document.getElementById('geoField').textContent = '47.2';
+        }
+
+        // Clock and Synchronicity
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                const time = now.toLocaleTimeString('en-US', { hour12: false });
+                document.getElementById('synchronicityClock').textContent = time;
+                
+                // Calculate digital root of time
+                const digits = time.replace(/:/g, '').split('').map(Number);
+                const sum = digits.reduce((a, b) => a + b, 0);
+                const root = digitalRoot(sum);
+                document.getElementById('currentPattern').textContent = root;
+                
+                // Check for 3-6-9 times
+                if ([3, 6, 9].includes(root) && now.getSeconds() === 0) {
+                    showNotification(`⚡ 3-6-9 Gate Open: ${time} (Digital Root: ${root})`);
+                }
+            }, 1000);
+        }
+
+        // Utilities
+        function addLogEntry(message) {
+            const log = document.getElementById('energyLog');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span><span>${message}</span>`;
+            log.insertBefore(entry, log.firstChild);
+            
+            if (log.children.length > 20) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+
+        function exportData() {
+            let csv = 'Time,Energy Level,Frequency,Coherence,Digital Root\n';
+            csv += `${new Date().toISOString()},74.2,7.83,89%,9\n`;
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tesla_energy_${Date.now()}.csv`;
+            a.click();
+            
+            showNotification('Energy data exported in 3-6-9 format');
+        }
+
+        function exportJSON() {
+            const data = {
+                teslaSignature: {
+                    timestamp: new Date().toISOString(),
+                    energyLevel: 74.2,
+                    dominantFrequency: 7.83,
+                    coherenceIndex: 89,
+                    digitalRoot: 9,
+                    pattern: '3-6-9',
+                    schumannResonance: 7.83,
+                    location: {
+                        latitude: 0,
+                        longitude: 0,
+                        geomagneticField: 47.2
+                    }
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tesla_field_${Date.now()}.json`;
+            a.click();
+            
+            showNotification('Quantum field data exported');
+        }
+
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
+                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+            `)).catch(() => {});
+        }
+    </script>
+</body>
+</html>
